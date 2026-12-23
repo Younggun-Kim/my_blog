@@ -18,8 +18,8 @@ flowchart LR
 
 ### M0. 프로젝트 기반과 배포 연결
 
-- [ ] Next.js, FastAPI 프로젝트 생성
-- [ ] Docker Compose로 로컬 PostgreSQL, MinIO 구성
+- [x] Next.js, FastAPI 프로젝트 생성
+- [x] Docker Compose로 로컬 PostgreSQL, MinIO 구성
 - [ ] Alembic 설정, `GET /health`
 - [ ] GitHub Actions(린트, 타입 검사, 테스트, 빌드)와 `main` 브랜치 보호
 - [ ] 도메인 구매, AWS 구성(ECS Fargate, ALB, RDS, S3, CloudFront, ECR)
