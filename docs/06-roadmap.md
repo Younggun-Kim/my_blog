@@ -21,19 +21,19 @@ flowchart LR
 - [x] Next.js, FastAPI 프로젝트 생성
 - [x] Docker Compose로 로컬 PostgreSQL, MinIO 구성
 - [ ] Alembic 설정, `GET /health`
-- [ ] GitHub Actions(린트, 타입 검사, 테스트, 빌드)와 `main` 브랜치 보호
 
-**완료 조건:** CI를 통과한 PR만 `main`에 병합되고, 로컬의 프론트가 API 응답을 받는다.
+**완료 조건:** 로컬의 프론트가 API 응답을 받는다.
 
 ### M1. 계정
 
 - [ ] 문서: 04의 `users`, `refresh_tokens`, `login_attempts`, 05의 인증·프로필
+- [ ] GitHub Actions(린트, 타입 검사, 테스트, 빌드)와 `main` 브랜치 보호
 - [ ] 가입, 로그인, 로그아웃, JWT 발급·갱신 (AUT-01~04, 06, 07)
 - [ ] 로그인 시도 제한 (AUT-05), CSRF 방어
 - [ ] 프로필 수정과 이미지 업로드 (AUT-08)
 - [ ] 화면: S-04, S-05, S-09, 공통 헤더
 
-**완료 조건:** 로컬 환경에서 가입, 로그인, 로그아웃이 되고 새로고침해도 로그인이 유지된다.
+**완료 조건:** 로컬 환경에서 가입, 로그인, 로그아웃이 되고 새로고침해도 로그인이 유지된다. CI를 통과한 PR만 `main`에 병합된다.
 
 ### M2. 글 작성
 
