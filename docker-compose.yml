@@ -1,0 +1,58 @@
+# 로컬 개발용. 운영에서는 RDS와 S3를 사용한다.
+name: my-blog
+
+services:
+  db:
+    image: postgres:17-alpine@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      # 내 컴퓨터에서만 접속할 수 있도록 127.0.0.1에 연다
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # S3 호환 저장소
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:bd014394a80898e68c149f2311fdf8d5a2c2f3bb2c33b9327ae6d02b4b065ae1
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000" # S3 API
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001" # 웹 관리 화면
+    volumes:
+      - minio-data:/data
+
+  # 아래 두 서비스는 버킷을 준비하고 종료하는 일회성 작업
+  # 이미지에 셸이 없어 mc 명령 하나씩 나눠 실행한다
+  minio-bucket:
+    image: &mc cgr.dev/chainguard/minio-client@sha256:b8b144ab34694ecea25aa352c4be9de4c26ee2a02701521dce02ee5593c57338
+    depends_on:
+      - minio
+    environment: &mc-env
+      # 접속 정보. 비밀번호에 @ : / 같은 문자는 쓰지 않는다
+      MC_HOST_local: http://${MINIO_ROOT_USER}:${MINIO_ROOT_PASSWORD}@minio:9000
+    command: ["mb", "--ignore-existing", "local/${S3_BUCKET}"]
+    restart: on-failure
+
+  # 운영의 CloudFront처럼 이미지를 인증 없이 읽을 수 있게 한다
+  minio-policy:
+    image: *mc
+    depends_on:
+      minio-bucket:
+        condition: service_completed_successfully
+    environment: *mc-env
+    command: ["anonymous", "set", "download", "local/${S3_BUCKET}"]
+
+volumes:
+  db-data:
+  minio-data:
