@@ -17,6 +17,12 @@ my_blog의 API 서버입니다. FastAPI로 만들며, 패키지와 가상환경�
 uv sync
 ```
 
+`.env.example`을 `.env.local`로 복사합니다.
+
+```bash
+cp .env.example .env.local
+```
+
 ```bash
 uv run fastapi dev app/main.py
 ```
@@ -40,10 +46,11 @@ uv run ruff format .
 
 ## 환경 변수
 
-`backend/.env` 파일이나 환경 변수로 설정합니다. `.env`는 커밋하지 않습니다.
+`backend/.env.local` 파일이나 환경 변수로 설정합니다. `.env.local`은 커밋하지 않습니다.
 
 | 이름 | 설명 | 기본값 |
 | --- | --- | --- |
+| `DATABASE_URL` | DB 접속 주소 | 없음 (필수) |
 | `CORS_ORIGINS` | 허용할 프론트 주소 (JSON 배열) | `["http://localhost:3000"]` |
 
 ```bash
