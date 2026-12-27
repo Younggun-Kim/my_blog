@@ -20,7 +20,7 @@ flowchart LR
 
 - [x] Next.js, FastAPI 프로젝트 생성
 - [x] Docker Compose로 로컬 PostgreSQL, MinIO 구성
-- [ ] Alembic 설정, `GET /health`
+- [x] Alembic 설정, `GET /health`
 
 **완료 조건:** 로컬의 프론트가 API 응답을 받는다.
 
