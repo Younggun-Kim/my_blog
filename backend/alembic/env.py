@@ -1,12 +1,14 @@
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
-
-from alembic import context
+from sqlalchemy import engine_from_config, pool
 from sqlmodel import SQLModel
 
+from alembic import context
+from app.core.config import settings
+
 config = context.config
+# % 는 configparser 보간 문자라서 %% 로 바꿔 넣는다
+config.set_main_option("sqlalchemy.url", str(settings.database_url).replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
