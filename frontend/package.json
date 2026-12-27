@@ -9,12 +9,15 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.10",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@tanstack/eslint-plugin-query": "^5.108.10",
+    "@tanstack/react-query-devtools": "^5.108.10",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
