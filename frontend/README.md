@@ -1,6 +1,34 @@
 # my_blog frontend
 
-> 🚧 구현 전입니다. 아래는 사용할 예정인 기술과 원칙입니다.
+my_blog의 웹 화면입니다. 현재는 Next.js 프로젝트를 생성한 상태이며, Next.js, TypeScript, Tailwind CSS, ESLint, pnpm만 설치되어 있습니다. 아래 기술 스택의 나머지는 사용할 예정입니다.
+
+## 시작하기
+
+아래 명령은 모두 `frontend` 폴더에서 실행합니다.
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm dev
+```
+
+http://localhost:3000 에서 확인합니다.
+
+## 빌드와 린트
+
+```bash
+pnpm build
+```
+
+```bash
+pnpm start
+```
+
+```bash
+pnpm lint
+```
 
 기준 문서: [요구사항](../docs/02-requirements.md), [아키텍처](../docs/03-architecture.md)
 

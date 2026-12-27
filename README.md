@@ -2,9 +2,9 @@
 
 > 글을 쓰고 발행하면 누구나 읽을 수 있는 Medium 스타일 블로그 서비스 (1인 개발)
 
-🚧 **현재 상태:** MVP 설계 문서 초안 작성 · 구현 전
+🚧 **현재 상태:** M0 프로젝트 기반 작업 중
 
-이 README의 기능과 구조는 **구현 예정인 설계**입니다.
+아래의 기능과 아키텍처는 **구현 예정인 설계**입니다. 지금 실행되는 것은 Next.js 기본 화면, `GET /health` API, 로컬 DB·저장소입니다.
 
 ## 목표
 
@@ -32,6 +32,69 @@
 | 인프라 | AWS ECS Fargate, ALB, RDS, ECR, S3, CloudFront |
 | 테스트·품질 | Vitest, Playwright, pytest, ESLint, Ruff |
 | CI/CD·모니터링 | GitHub Actions, Sentry |
+
+## 로컬 실행 방법
+
+### 요구 사항
+
+- Docker (Docker Compose 포함)
+- Node.js 24 이상 권장, pnpm (`frontend/package.json`의 `packageManager` 버전)
+- [uv](https://docs.astral.sh/uv/) (Python 3.14는 없으면 uv가 내려받습니다)
+
+### 1. DB와 이미지 저장소 (저장소 루트)
+
+처음 한 번만 환경 변수 파일을 만듭니다.
+
+```bash
+cp .env.example .env
+```
+
+```bash
+docker compose up -d
+```
+
+PostgreSQL(`localhost:5432`)과 MinIO(`localhost:9000`, 관리 화면 http://localhost:9001)가 실행됩니다.
+
+### 2. 백엔드 (`backend` 폴더)
+
+```bash
+uv sync
+```
+
+처음 한 번만 환경 변수 파일을 만듭니다.
+
+```bash
+cp .env.example .env.local
+```
+
+```bash
+uv run fastapi dev app/main.py
+```
+
+- 상태 확인: http://localhost:8000/health
+- API 문서: http://localhost:8000/docs
+
+테스트, 린트, 환경 변수는 [백엔드 README](backend/README.md)를 참고하세요.
+
+### 3. 프론트엔드 (새 터미널, `frontend` 폴더)
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm dev
+```
+
+http://localhost:3000 에서 확인합니다. 빌드와 린트는 [프론트엔드 README](frontend/README.md)를 참고하세요.
+
+### 종료
+
+개발 서버는 `Ctrl+C`로 끄고, DB와 저장소는 저장소 루트에서 내립니다. 데이터는 볼륨에 남습니다.
+
+```bash
+docker compose down
+```
 
 ## 아키텍처
 
