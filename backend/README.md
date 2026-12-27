@@ -11,7 +11,17 @@ my_blog의 API 서버입니다. FastAPI로 만들며, 패키지와 가상환경�
 
 ## 시작하기
 
-아래 명령은 모두 `backend` 폴더에서 실행합니다.
+저장소 루트에서 DB와 함께 컨테이너로 실행합니다. 루트의 `.env`가 필요합니다([루트 README](../README.md#로컬-실행-방법) 참고).
+
+```bash
+docker compose up -d --build
+```
+
+`DATABASE_URL`은 `docker-compose.yml`이 컨테이너에 넣어 주며, `.env.local`은 컨테이너에서 사용하지 않습니다.
+
+### 컨테이너 없이 실행
+
+테스트, 린트, 마이그레이션을 내 컴퓨터에서 실행할 때도 아래 준비가 필요합니다. 이 절부터의 명령은 모두 `backend` 폴더에서 실행합니다.
 
 ```bash
 uv sync
@@ -23,6 +33,8 @@ uv sync
 cp .env.example .env.local
 ```
 
+컨테이너의 백엔드가 8000번 포트를 쓰고 있으므로 먼저 `docker compose stop backend`로 끕니다.
+
 ```bash
 uv run fastapi dev app/main.py
 ```
@@ -32,7 +44,7 @@ uv run fastapi dev app/main.py
 
 ## DB 모델과 마이그레이션
 
-테이블 모델은 [SQLModel](https://sqlmodel.tiangolo.com/)로 `app/models/`에 작성하고, 스키마 변경은 Alembic으로 관리합니다. 아래 명령은 저장소 루트에서 `docker compose up -d`로 DB를 띄운 뒤 실행합니다.
+테이블 모델은 [SQLModel](https://sqlmodel.tiangolo.com/)로 `app/models/`에 작성하고, 스키마 변경은 Alembic으로 관리합니다. 아래 명령은 저장소 루트에서 `docker compose up -d db`로 DB를 띄운 뒤 실행합니다.
 
 새 모델 모듈은 `alembic/env.py`에서 import합니다. import하지 않으면 `--autogenerate`가 테이블을 찾지 못합니다.
 
@@ -98,6 +110,7 @@ backend/
 │   ├── api/           # 라우터
 │   └── core/          # 설정
 ├── alembic/           # DB 마이그레이션
+├── Dockerfile
 └── tests/
 ```
 

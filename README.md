@@ -39,9 +39,9 @@
 
 - Docker (Docker Compose 포함)
 - Node.js 24 이상 권장, pnpm (`frontend/package.json`의 `packageManager` 버전)
-- [uv](https://docs.astral.sh/uv/) (Python 3.14는 없으면 uv가 내려받습니다)
+- [uv](https://docs.astral.sh/uv/) (백엔드 테스트·린트용, Python 3.14는 없으면 uv가 내려받습니다)
 
-### 1. DB와 이미지 저장소 (저장소 루트)
+### 1. 백엔드, DB, 이미지 저장소 (저장소 루트)
 
 처음 한 번만 환경 변수 파일을 만듭니다.
 
@@ -50,33 +50,20 @@ cp .env.example .env
 ```
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
 
-PostgreSQL(`localhost:5432`)과 MinIO(`localhost:9000`, 관리 화면 http://localhost:9001)가 실행됩니다.
-
-### 2. 백엔드 (`backend` 폴더)
-
-```bash
-uv sync
-```
-
-처음 한 번만 환경 변수 파일을 만듭니다.
-
-```bash
-cp .env.example .env.local
-```
-
-```bash
-uv run fastapi dev app/main.py
-```
+FastAPI(`localhost:8000`), PostgreSQL(`localhost:5432`), MinIO(`localhost:9000`, 관리 화면 http://localhost:9001)가 실행됩니다.
 
 - 상태 확인: http://localhost:8000/health
 - API 문서: http://localhost:8000/docs
+- 로그: `docker compose logs -f backend`
 
-테스트, 린트, 환경 변수는 [백엔드 README](backend/README.md)를 참고하세요.
+`backend/app`의 코드를 바꾸면 서버가 자동으로 다시 시작합니다. 의존성을 바꿨다면 위 명령을 다시 실행해 이미지를 새로 만듭니다.
 
-### 3. 프론트엔드 (새 터미널, `frontend` 폴더)
+테스트, 린트, 환경 변수, 컨테이너 없이 실행하는 방법은 [백엔드 README](backend/README.md)를 참고하세요.
+
+### 2. 프론트엔드 (새 터미널, `frontend` 폴더)
 
 ```bash
 pnpm install
@@ -90,7 +77,7 @@ http://localhost:3000 에서 확인합니다. 빌드와 린트는 [프론트엔�
 
 ### 종료
 
-개발 서버는 `Ctrl+C`로 끄고, DB와 저장소는 저장소 루트에서 내립니다. 데이터는 볼륨에 남습니다.
+프론트 개발 서버는 `Ctrl+C`로 끄고, 나머지는 저장소 루트에서 내립니다. 데이터는 볼륨에 남습니다.
 
 ```bash
 docker compose down

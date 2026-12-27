@@ -1,0 +1,7 @@
+.venv/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+# 환경 변수 파일은 이미지에 넣지 않는다
+.env
+.env.*
