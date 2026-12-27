@@ -3,6 +3,7 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 from sqlmodel import SQLModel
 
+import app.models  # noqa: F401  # 테이블 모델 등록
 from alembic import context
 from app.core.config import settings
 

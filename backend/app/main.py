@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import health
+from app.api.router import api_router
 from app.core.config import settings
 
 app = FastAPI(title="my_blog API")
@@ -15,3 +16,4 @@ app.add_middleware(
 )
 
 app.include_router(health.router)
+app.include_router(api_router)

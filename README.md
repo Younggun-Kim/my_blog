@@ -6,7 +6,7 @@
 
 아래의 기능과 기술 스택은 **구현 예정인 계획**입니다. 지금 실행되는 것은 Next.js 기본 화면, `GET /health` API, 로컬 DB·저장소입니다.
 
-"쓰기 → 발행 → 읽기 → 반응"의 기본 흐름을 완성하고 실제 운영 환경에 배포하는 것이 목표입니다. 마일스톤별 작업과 완료 조건은 [로드맵](docs/06-roadmap.md)을 참고하세요.
+"쓰기 → 발행 → 읽기 → 반응"의 기본 흐름을 완성하고 실제 운영 환경에 배포하는 것이 목표입니다. 마일스톤별 작업과 완료 조건은 [로드맵](docs/roadmap.md)을 참고하세요.
 
 - [ ] **M0** 프로젝트 기반
 - [ ] **M1** 계정
@@ -24,13 +24,13 @@
 | 읽기 | 최신 글 목록, 글 상세, 작성자 페이지, 내 글 관리 |
 | 반응 | 댓글 작성·수정·삭제, 좋아요 |
 
-검색, 태그, 팔로우, 소셜 로그인 등은 [2차 후보](docs/06-roadmap.md#3-2차-개발-후보)로 분리했습니다.
+검색, 태그, 팔로우, 소셜 로그인 등은 [2차 후보](docs/roadmap.md#3-2차-개발-후보)로 분리했습니다.
 
-## 기술 스택 (계획)
+## 기술 스택
 
-- **Frontend:** Next.js, TypeScript, Tailwind CSS, Tiptap
-- **Backend:** FastAPI, SQLModel, Alembic, PostgreSQL
-- **배포:** AWS (ECS Fargate, RDS, S3, CloudFront)
+- [Frontend](frontend/README.md#기술-스택): Next.js, TypeScript
+- [Backend](backend/README.md#기술-스택): FastAPI, PostgreSQL
+- 배포 (예정): AWS
 
 ## 로컬 실행 방법
 
@@ -84,4 +84,6 @@ docker compose down
 
 ## 문서
 
-[개발 문서 목록](docs/README.md)에서 범위, 요구사항, 설계를 볼 수 있습니다. 시스템 구성과 기술적 의사결정은 [아키텍처 문서](docs/03-architecture.md)에 있습니다.
+- [요구사항](docs/requirements.md): 범위, 화면, 기능, 완료 기준
+- [아키텍처](docs/architecture.md): 시스템 구성, 주요 설계, 배포, 기술적 의사결정
+- [로드맵](docs/roadmap.md): 마일스톤, 2차 후보

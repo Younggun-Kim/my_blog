@@ -4,6 +4,19 @@ my_blog의 API 서버입니다. FastAPI로 만들며, 패키지와 가상환경�
 
 현재는 상태 확인 API(`GET /health`)와 CORS 설정까지 되어 있습니다.
 
+## 기술 스택
+
+| 영역        | 사용 중                                   | 예정                     |
+| ----------- | ----------------------------------------- | ------------------------ |
+| 프레임워크  | FastAPI, Pydantic                         |                          |
+| 언어        | Python 3.14                               |                          |
+| DB·ORM      | PostgreSQL 17, SQLModel, Alembic, psycopg |                          |
+| 인증        |                                           | JWT, Argon2id            |
+| 이미지 저장 |                                           | Amazon S3 (로컬은 MinIO) |
+| 린트·테스트 | Ruff, pytest                              |                          |
+| 에러 수집   |                                           | Sentry                   |
+| 패키지 관리 | uv                                        |                          |
+
 ## 컨테이너로 실행
 
 평소에는 저장소 루트에서 DB와 함께 컨테이너로 실행합니다. 방법은 [루트 README](../README.md#로컬-실행-방법)를 참고하세요.
@@ -41,7 +54,7 @@ uv run ruff format .
 
 ### DB 모델과 마이그레이션
 
-테이블 모델은 [SQLModel](https://sqlmodel.tiangolo.com/)로 `app/models/`에 작성하고, 스키마 변경은 Alembic으로 관리합니다. 새 모델 모듈은 `alembic/env.py`에서 import합니다. import하지 않으면 `--autogenerate`가 테이블을 찾지 못합니다.
+테이블 모델은 [SQLModel](https://sqlmodel.tiangolo.com/)로 `app/domains/<도메인>/models.py`에 작성하고, 스키마 변경은 Alembic으로 관리합니다. 새 모델 모듈은 `app/models.py`에서 import합니다. import하지 않으면 `--autogenerate`가 테이블을 찾지 못합니다.
 
 마이그레이션에는 DB가 필요합니다. 루트의 `.env`를 만든 상태에서 DB를 띄웁니다.
 
@@ -80,9 +93,9 @@ uv run fastapi dev app/main.py
 
 **컨테이너에는 `.env.local`이 적용되지 않습니다.** `DATABASE_URL`은 `docker-compose.yml`이 넣어 주고, `CORS_ORIGINS`는 따로 전달하지 않아 기본값을 씁니다.
 
-| 이름 | 설명 | 기본값 |
-| --- | --- | --- |
-| `DATABASE_URL` | DB 접속 주소 | 없음 (필수) |
+| 이름           | 설명                           | 기본값                      |
+| -------------- | ------------------------------ | --------------------------- |
+| `DATABASE_URL` | DB 접속 주소                   | 없음 (필수)                 |
 | `CORS_ORIGINS` | 허용할 프론트 주소 (JSON 배열) | `["http://localhost:3000"]` |
 
 ```bash
@@ -99,11 +112,13 @@ CORS_ORIGINS=["http://localhost:3000"]
 backend/
 ├── app/
 │   ├── main.py        # 앱 진입점, 미들웨어, 라우터 등록
-│   ├── api/           # 라우터
-│   └── core/          # 설정
+│   ├── models.py      # 테이블 모델 import (Alembic용)
+│   ├── api/           # 라우터 모음, 상태 확인
+│   ├── core/          # 설정, DB 연결 등 공통 코드
+│   └── domains/       # 기능별 코드: auth, users, posts, images, comments, likes (예정)
 ├── alembic/           # DB 마이그레이션
-├── Dockerfile
-└── tests/
+├── tests/             # pytest
+└── Dockerfile
 ```
 
-`services/`, `models/`, `schemas/`는 기능을 추가할 때 만듭니다. 전체 구조는 [아키텍처 문서](../docs/03-architecture.md)를 참고하세요.
+`(예정)` 도메인 폴더는 해당 기능을 만들 때 추가합니다. 자세한 구조는 [아키텍처 문서](../docs/architecture.md#4-저장소-구조)를 참고하세요.

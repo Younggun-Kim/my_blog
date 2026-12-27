@@ -1,6 +1,6 @@
 # 1차 개발(MVP) 아키텍처
 
-> 상태: 초안 · 기준: [01-mvp-scope.md](01-mvp-scope.md), [02-requirements.md](02-requirements.md)
+> 상태: 초안 · 기준: [requirements.md](requirements.md)
 
 ## 1. 원칙
 
@@ -28,41 +28,32 @@ flowchart LR
 
 ## 3. 기술 스택
 
-Frontend·Backend 프레임워크, SQLModel, JWT, AWS 배포는 확정이고 나머지는 제안 단계다.
+Frontend와 Backend의 라이브러리는 [frontend/README.md](../frontend/README.md#기술-스택), [backend/README.md](../backend/README.md#기술-스택)에 정리한다. Frontend·Backend 프레임워크, SQLModel, JWT, AWS 배포는 확정이고 나머지는 제안 단계다.
 
-| 영역        | 선택                                           |
-| ----------- | ---------------------------------------------- |
-| Frontend    | Next.js (App Router), TypeScript, Tailwind CSS |
-| 에디터      | Tiptap                                         |
-| Backend     | FastAPI, Pydantic, SQLModel, Alembic           |
-| Database    | PostgreSQL                                     |
-| 인증        | JWT (액세스 토큰 + 리프레시 토큰)              |
-| 이미지 저장 | Amazon S3 + CloudFront                         |
-| 패키지 관리 | pnpm (Frontend), uv (Backend)                  |
-| 린트·테스트 | ESLint, Vitest, Playwright / Ruff, pytest      |
-| 배포        | AWS (ECS Fargate, ALB, RDS, ECR)               |
-| CI          | GitHub Actions                                 |
-| 에러 수집   | Sentry                                         |
+| 영역      | 선택                             |
+| --------- | -------------------------------- |
+| 배포      | AWS (ECS Fargate, ALB, RDS, ECR) |
+| 파일 저장 | Amazon S3 + CloudFront           |
+| CI        | GitHub Actions                   |
+| 에러 수집 | Sentry                           |
+
+1차에 넣지 않는 것:
+
+- **Zustand, Redux:** TanStack Query, `useState`, Context로 충분하다
+- **Auth.js (NextAuth):** 인증은 FastAPI가 담당한다
+- **Server Actions로 데이터 변경:** 쿠키와 `Origin` 헤더를 Next.js 서버가 다시 전달해야 하고, 토큰 갱신을 할 수 없다
 
 각 도구의 버전은 착수 시점의 안정 버전을 사용하고 잠금 파일로 고정한다. 업체의 요금제와 제공 기능(백업 보존 기간 등)은 가입 전에 확인한다.
 
 ## 4. 저장소 구조
 
-```text
-my_blog/
-├── frontend/          # Next.js
-├── backend/
-│   ├── app/
-│   │   ├── api/       # 라우터
-│   │   ├── services/  # 업무 로직, 권한 검사
-│   │   ├── models/    # SQLModel 테이블 모델
-│   │   ├── schemas/   # 요청·응답 스키마
-│   │   └── core/      # 설정, 보안, DB 연결
-│   ├── alembic/       # DB 마이그레이션
-│   └── tests/
-├── docs/
-└── docker-compose.yml # 로컬 개발용
-```
+백엔드와 프론트엔드 모두 **기능별**로 나눈다. 로드맵이 기능 단위로 진행되므로 한 기능의 코드를 한곳에 모은다. 폴더 구조는 [frontend/README.md](../frontend/README.md#폴더-구조), [backend/README.md](../backend/README.md#폴더-구조)를 참고한다.
+
+### 의존 규칙
+
+- **Frontend:** `app` → `features` → `components`, `lib` 방향으로만 참조한다. 여러 기능이 필요한 화면은 `app`에서 조립한다
+- **Backend:** `router`는 HTTP 입출력만 맡고, 업무 로직과 권한 검사는 `service`에 둔다. 도메인마다 `router`, `schemas`, `models`, `service` 파일을 둔다. `core`는 `domains`를 참조하지 않는다
+- repository 계층은 두지 않고 `service`가 SQLModel 세션을 사용한다
 
 ## 5. 주요 설계
 
@@ -70,12 +61,15 @@ my_blog/
 
 **JWT**를 사용하고, 토큰은 `localStorage`가 아닌 쿠키에 담는다.
 
-| 토큰     | 수명                   | 쿠키 범위                              | 서버 저장     |
-| -------- | ---------------------- | -------------------------------------- | ------------- |
-| 액세스   | 15분                   | `Domain=example.com`                   | 저장하지 않음 |
-| 리프레시 | 로그인 시각부터 14일   | `api.example.com`, `Path=/api/v1/auth` | 해시를 DB에   |
+| 토큰     | 수명                 | 쿠키 범위                              | 서버 저장     |
+| -------- | -------------------- | -------------------------------------- | ------------- |
+| 액세스   | 15분                 | `Domain=example.com`                   | 저장하지 않음 |
+| 리프레시 | 로그인 시각부터 14일 | `api.example.com`, `Path=/api/v1/auth` | 해시를 DB에   |
 
 - 쿠키 속성은 `HttpOnly`, `Secure`, `SameSite=Lax`다
+- 데이터 변경 요청은 브라우저에서 FastAPI로 직접 보낸다 (`credentials: "include"`)
+- 여러 요청이 동시에 401을 받아도 갱신 요청은 하나만 보낸다. 여러 탭에서 동시에 갱신하는 경우도 처리한다
+- 로그인 화면 이동은 클라이언트에서 판단한다. 리프레시 쿠키는 API 도메인에만 전달되므로, Next.js 서버는 액세스 쿠키가 없다는 이유만으로 로그아웃 상태라고 단정할 수 없다
 - 액세스 토큰이 만료되면 브라우저가 리프레시를 요청한다. 리프레시 토큰은 쓸 때마다 교체하고 만료 시각은 늘리지 않는다
 - 액세스 토큰에 로그인 ID(`sid`)를 넣고, 인증이 필요한 요청마다 DB에서 폐기 여부를 확인한다. 로그아웃하면 즉시 사용할 수 없다 (AUT-07)
 - 서버 렌더링 중에는 토큰을 갱신하지 않는다. 만료됐으면 비로그인 상태로 그리고 브라우저에서 갱신한다
@@ -142,12 +136,12 @@ my_blog/
 
 1차는 비용과 작업량을 줄이기 위해 아래와 같이 단순화한다.
 
-| 항목        | 1차 구성                            | 실무 권장                             | 바꾸는 시점             |
-| ----------- | ----------------------------------- | ------------------------------------- | ----------------------- |
-| 네트워크    | 태스크를 퍼블릭 서브넷에 배치       | 프라이빗 서브넷 + NAT Gateway         | 실제 사용자를 받기 전   |
-| 가용성      | 서비스당 태스크 1개, RDS 단일 AZ    | 태스크 2개 이상을 여러 AZ에, Multi-AZ | 중단이 문제가 될 때     |
-| 환경        | 운영만                              | 스테이징과 운영 분리                  | 외부 공개 전            |
-| 인프라 관리 | AWS 콘솔에서 구성                   | Terraform 등 코드로 관리              | 구성을 한 번 익힌 뒤    |
+| 항목        | 1차 구성                         | 실무 권장                             | 바꾸는 시점           |
+| ----------- | -------------------------------- | ------------------------------------- | --------------------- |
+| 네트워크    | 태스크를 퍼블릭 서브넷에 배치    | 프라이빗 서브넷 + NAT Gateway         | 실제 사용자를 받기 전 |
+| 가용성      | 서비스당 태스크 1개, RDS 단일 AZ | 태스크 2개 이상을 여러 AZ에, Multi-AZ | 중단이 문제가 될 때   |
+| 환경        | 운영만                           | 스테이징과 운영 분리                  | 외부 공개 전          |
+| 인프라 관리 | AWS 콘솔에서 구성                | Terraform 등 코드로 관리              | 구성을 한 번 익힌 뒤  |
 
 ## 7. 운영
 
@@ -160,11 +154,11 @@ my_blog/
 
 ## 8. 남은 결정
 
-| 항목   | 내용                                                  |
-| ------ | ----------------------------------------------------- |
-| 도메인 | 구매할 이름 (문서의 `example.com`은 자리 표시자)      |
-| 비용   | 월 예산에 맞춰 Fargate, ALB, RDS 비용과 Sentry 요금제 확인     |
-| 리전   | AWS 리전 (서울 `ap-northeast-2` 제안)                 |
+| 항목   | 내용                                                       |
+| ------ | ---------------------------------------------------------- |
+| 도메인 | 구매할 이름 (문서의 `example.com`은 자리 표시자)           |
+| 비용   | 월 예산에 맞춰 Fargate, ALB, RDS 비용과 Sentry 요금제 확인 |
+| 리전   | AWS 리전 (서울 `ap-northeast-2` 제안)                      |
 
 ## 9. 기술적 의사결정
 
