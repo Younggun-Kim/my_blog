@@ -2,26 +2,6 @@
 
 Medium과 같은 블로그 시스템을 만들기 위한 개발 문서.
 
-## 개발 단계
-
-| 단계      | 내용                                        |
-| --------- | ------------------------------------------- |
-| 1차 (MVP) | 가입, 글 작성·발행, 읽기, 댓글·좋아요, 배포 |
-| 2차       | 탐색, 소셜, 계정 편의 기능 등 추가          |
-
-## 기술 스택
-
-| 영역        | 기술                                    |
-| ----------- | --------------------------------------- |
-| Frontend    | Next.js, Tiptap                         |
-| Backend     | FastAPI, SQLModel, Alembic              |
-| Database    | PostgreSQL                              |
-| 인증        | JWT                                     |
-| 이미지 저장 | Amazon S3 + CloudFront                  |
-| 배포        | AWS (ECS Fargate, RDS)                  |
-
-Frontend·Backend 프레임워크, SQLModel, JWT, AWS 배포는 확정이고 나머지는 제안 단계다. 상세는 [03-architecture.md](03-architecture.md) 참고.
-
 ## 문서 목록
 
 | 문서                                     | 내용                                  | 상태 |
@@ -32,6 +12,7 @@ Frontend·Backend 프레임워크, SQLModel, JWT, AWS 배포는 확정이고 나
 | [04-data-model.md](04-data-model.md)     | ERD, 테이블 정의                      | 목차 |
 | [05-api-spec.md](05-api-spec.md)         | 엔드포인트, 요청·응답, 에러 규칙      | 목차 |
 | [06-roadmap.md](06-roadmap.md)           | 마일스톤, 작업 순서, 2차 후보         | 초안 |
+| [07-frontend.md](07-frontend.md)         | 프론트 라이브러리, 구현 원칙          | 초안 |
 
 ## 작성 규칙
 
