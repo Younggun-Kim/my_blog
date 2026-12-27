@@ -14,13 +14,13 @@ Medium과 같은 블로그 시스템을 만들기 위한 개발 문서.
 | 영역        | 기술                                    |
 | ----------- | --------------------------------------- |
 | Frontend    | Next.js, Tiptap                         |
-| Backend     | FastAPI, SQLAlchemy 2.0, Alembic        |
+| Backend     | FastAPI, SQLModel, Alembic              |
 | Database    | PostgreSQL                              |
 | 인증        | JWT                                     |
 | 이미지 저장 | Amazon S3 + CloudFront                  |
 | 배포        | AWS (ECS Fargate, RDS)                  |
 
-Frontend·Backend 프레임워크, SQLAlchemy, JWT, AWS 배포는 확정이고 나머지는 제안 단계다. 상세는 [03-architecture.md](03-architecture.md) 참고.
+Frontend·Backend 프레임워크, SQLModel, JWT, AWS 배포는 확정이고 나머지는 제안 단계다. 상세는 [03-architecture.md](03-architecture.md) 참고.
 
 ## 문서 목록
 

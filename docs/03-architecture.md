@@ -32,7 +32,7 @@ flowchart LR
 | ----------- | ---------------------------------------------- |
 | Frontend    | Next.js (App Router), TypeScript, Tailwind CSS |
 | 에디터      | Tiptap                                         |
-| Backend     | FastAPI, Pydantic, SQLAlchemy 2.0, Alembic     |
+| Backend     | FastAPI, Pydantic, SQLModel, Alembic           |
 | Database    | PostgreSQL                                     |
 | 인증        | JWT (액세스 토큰 + 리프레시 토큰)              |
 | 이미지 저장 | Amazon S3 + CloudFront                         |
@@ -53,10 +53,10 @@ my_blog/
 │   ├── app/
 │   │   ├── api/       # 라우터
 │   │   ├── services/  # 업무 로직, 권한 검사
-│   │   ├── models/    # SQLAlchemy 모델
+│   │   ├── models/    # SQLModel 테이블 모델
 │   │   ├── schemas/   # 요청·응답 스키마
 │   │   └── core/      # 설정, 보안, DB 연결
-│   ├── migrations/
+│   ├── alembic/       # DB 마이그레이션
 │   └── tests/
 ├── docs/
 └── docker-compose.yml # 로컬 개발용

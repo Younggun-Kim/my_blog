@@ -26,7 +26,7 @@
 | 영역 | 기술 |
 | --- | --- |
 | Frontend | Next.js (App Router), TypeScript, Tailwind CSS, Tiptap |
-| Backend | FastAPI, Pydantic, SQLAlchemy 2.0, Alembic |
+| Backend | FastAPI, Pydantic, SQLModel, Alembic |
 | Database | PostgreSQL |
 | 인증 | JWT (액세스 + 리프레시 토큰) |
 | 인프라 | AWS ECS Fargate, ALB, RDS, ECR, S3, CloudFront |
