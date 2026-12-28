@@ -40,6 +40,8 @@ cp .env.example .env.local
 
 ### 테스트와 린트
 
+테스트에는 DB가 필요합니다. 루트에서 `docker compose up -d db`로 띄웁니다. 테스트는 개발 DB와 같은 서버에 `<DB 이름>_test`(예: `blog_test`)를 만들어 사용하며, 이 DB의 테이블은 실행할 때마다 새로 만듭니다.
+
 ```bash
 uv run pytest
 ```
