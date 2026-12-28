@@ -27,13 +27,12 @@ flowchart LR
 ### M1. 계정
 
 - [x] 문서: `users`, `refresh_tokens`, `login_attempts` 데이터 모델
-- [ ] GitHub Actions(린트, 타입 검사, 테스트, 빌드)와 `main` 브랜치 보호
 - [ ] 가입, 로그인, 로그아웃, JWT 발급·갱신 (AUT-01~04, 06, 07)
 - [ ] 로그인 시도 제한 (AUT-05), CSRF 방어
 - [ ] 프로필 수정과 이미지 업로드 (AUT-08)
 - [ ] 화면: S-04, S-05, S-09, 공통 헤더
 
-**완료 조건:** 로컬 환경에서 가입, 로그인, 로그아웃이 되고 새로고침해도 로그인이 유지된다. CI를 통과한 PR만 `main`에 병합된다.
+**완료 조건:** 로컬 환경에서 가입, 로그인, 로그아웃이 되고 새로고침해도 로그인이 유지된다.
 
 ### M2. 글 작성
 
@@ -69,6 +68,7 @@ flowchart LR
 - [ ] 도메인 구매, AWS 구성(ECS Fargate, ALB, RDS, S3, CloudFront, ECR)
 - [ ] Frontend, Backend Dockerfile 작성과 로컬 실행 확인
 - [ ] Sentry 연결
+- [ ] GitHub Actions(린트, 타입 검사, 테스트, 빌드)와 `main` 브랜치 보호
 - [ ] `main` 병합 시 자동 배포 연결
 - [ ] 운영 환경에서 M1~M4 완료 조건 다시 확인
 - [ ] 공통 상태와 오류 화면 점검 (요구사항 6장)
