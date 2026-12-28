@@ -54,7 +54,7 @@ uv run ruff format .
 
 ### DB 모델과 마이그레이션
 
-테이블 모델은 [SQLModel](https://sqlmodel.tiangolo.com/)로 `app/domains/<도메인>/models.py`에 작성하고, 스키마 변경은 Alembic으로 관리합니다. 새 모델 모듈은 `app/models.py`에서 import합니다. import하지 않으면 `--autogenerate`가 테이블을 찾지 못합니다.
+테이블 모델은 [SQLModel](https://sqlmodel.tiangolo.com/)로 `app/models/<테이블>.py`에 작성하고, 스키마 변경은 Alembic으로 관리합니다. 새 모델 모듈은 `alembic/env.py`에서 import합니다. import하지 않으면 `--autogenerate`가 테이블을 찾지 못합니다.
 
 마이그레이션에는 DB가 필요합니다. 루트의 `.env`를 만든 상태에서 DB를 띄웁니다.
 
@@ -112,9 +112,10 @@ CORS_ORIGINS=["http://localhost:3000"]
 backend/
 ├── app/
 │   ├── main.py        # 앱 진입점, 미들웨어, 라우터 등록
-│   ├── models.py      # 테이블 모델 import (Alembic용)
+│   ├── models/        # 테이블 모델 (테이블마다 파일 하나)
 │   ├── api/           # 라우터 모음, 상태 확인
 │   ├── core/          # 설정, DB 연결 등 공통 코드
+│   ├── utils/         # 여러 곳에서 쓰는 작은 함수
 │   └── domains/       # 기능별 코드: auth, users, posts, images, comments, likes (예정)
 ├── alembic/           # DB 마이그레이션
 ├── tests/             # pytest

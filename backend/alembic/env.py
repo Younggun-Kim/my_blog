@@ -3,9 +3,9 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 from sqlmodel import SQLModel
 
-import app.models  # noqa: F401  # 테이블 모델 등록
 from alembic import context
 from app.core.config import settings
+from app.models import login_attempts, refresh_tokens, users  # noqa: F401
 
 config = context.config
 # % 는 configparser 보간 문자라서 %% 로 바꿔 넣는다

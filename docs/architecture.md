@@ -52,7 +52,7 @@ Frontend와 Backend의 라이브러리는 [frontend/README.md](../frontend/READM
 ### 의존 규칙
 
 - **Frontend:** `app` → `features` → `components`, `lib` 방향으로만 참조한다. 여러 기능이 필요한 화면은 `app`에서 조립한다
-- **Backend:** `router`는 HTTP 입출력만 맡고, 업무 로직과 권한 검사는 `service`에 둔다. 도메인마다 `router`, `schemas`, `models`, `service` 파일을 둔다. `core`는 `domains`를 참조하지 않는다
+- **Backend:** `router`는 HTTP 입출력만 맡고, 업무 로직과 권한 검사는 `service`에 둔다. 도메인마다 `router`, `schemas`, `service` 파일을 둔다. 테이블 모델은 여러 도메인이 함께 쓰므로 `app/models`에 모은다. `core`, `models`, `utils`는 `domains`를 참조하지 않는다
 - repository 계층은 두지 않고 `service`가 SQLModel 세션을 사용한다
 
 ## 5. 주요 설계
