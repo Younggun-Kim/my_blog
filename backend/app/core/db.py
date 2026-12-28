@@ -6,7 +6,7 @@ from sqlmodel import Session, create_engine
 
 from app.core.config import settings
 
-engine = create_engine(str(settings.database_url), pool_pre_ping=True)
+engine = create_engine(settings.database_url.encoded_string(), pool_pre_ping=True)
 
 
 def get_session() -> Iterator[Session]:
@@ -14,4 +14,4 @@ def get_session() -> Iterator[Session]:
         yield session
 
 
-SessionDep = Annotated[Session, Depends(get_session)]
+SessionDepends = Annotated[Session, Depends(get_session)]
