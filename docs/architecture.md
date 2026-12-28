@@ -59,7 +59,7 @@ Frontend와 Backend의 라이브러리는 [frontend/README.md](../frontend/READM
 
 ### 5.1 인증
 
-**JWT**를 사용하고, 토큰은 `localStorage`가 아닌 쿠키에 담는다.
+액세스 토큰은 **JWT**, 리프레시 토큰은 무작위 문자열을 사용한다. 토큰은 `localStorage`가 아닌 쿠키에 담는다. 저장 방식은 [5.7 데이터 모델](#57-데이터-모델)을 따른다.
 
 | 토큰     | 수명                 | 쿠키 범위                              | 서버 저장     |
 | -------- | -------------------- | -------------------------------------- | ------------- |
@@ -105,6 +105,109 @@ Frontend와 Backend의 라이브러리는 [frontend/README.md](../frontend/READM
 3. API가 S3에 무작위 이름으로 저장하고 CloudFront 주소를 돌려준다
 
 파일이 작으므로 API를 거치는 단순한 방식을 택한다. 사용하지 않게 된 이미지의 정리는 2차에서 다룬다.
+
+### 5.7 데이터 모델
+
+#### 공통 규칙
+
+- 테이블 이름은 복수형, 테이블과 컬럼 이름은 `snake_case`를 사용한다
+- PK는 `id`이며 UUIDv7을 사용한다. 앱에서 `uuid.uuid7()`로 생성한다. PostgreSQL 17에는 생성 함수가 없다
+- UUIDv7은 대체로 생성 순서로 정렬되고 개수를 추측하기 어렵다. 다만 ID에서 생성 시각을 알 수 있다
+- `session_id`처럼 서버가 만드는 다른 UUID도 UUIDv7을 사용한다. 리프레시 토큰 값에는 사용하지 않는다
+- 시각은 `timestamptz`로 만들고 UTC로 저장한다. 시각 컬럼 이름은 `_at`으로 끝낸다
+- 컬럼은 표에 `NULL 가능`으로 적은 경우가 아니면 `NOT NULL`이다
+
+#### users
+
+| 컬럼                | 타입           | 제약·설명                                    |
+| ------------------- | -------------- | -------------------------------------------- |
+| `id`                | `uuid`         | PK                                           |
+| `email`             | `varchar(254)` | `UNIQUE`. 소문자로 바꿔 저장한다 (AUT-01)    |
+| `password_hash`     | `text`         | Argon2id 해시                                |
+| `name`              | `varchar(30)`  | 1자 이상. 중복 허용 (AUT-03)                 |
+| `bio`               | `varchar(160)` | 기본값은 빈 문자열                           |
+| `profile_image_key` | `text`         | NULL 가능. 전체 URL이 아닌 저장소의 키       |
+| `created_at`        | `timestamptz`  |                                              |
+| `updated_at`        | `timestamptz`  |                                              |
+
+- 가입과 로그인 모두 이메일을 소문자로 바꾼 뒤 처리한다
+- 비밀번호 길이(AUT-02)는 해시하기 전에 API에서 검사한다
+
+#### refresh_tokens
+
+토큰 하나가 한 행이다. 한 번의 로그인에서 교체된 토큰들은 같은 `session_id`를 가진다.
+
+| 컬럼         | 타입          | 제약·설명                                  |
+| ------------ | ------------- | ------------------------------------------ |
+| `id`         | `uuid`        | PK                                         |
+| `user_id`    | `uuid`        | FK `users.id`, `ON DELETE CASCADE`         |
+| `session_id` | `uuid`        | 로그인 ID. 액세스 토큰의 `sid`             |
+| `token_hash` | `char(64)`    | `UNIQUE`. 토큰의 SHA-256 (16진수)          |
+| `expires_at` | `timestamptz` | 로그인 시각 + 14일. 교체해도 그대로 복사   |
+| `rotated_at` | `timestamptz` | NULL 가능. 새 토큰으로 교체한 시각         |
+| `revoked_at` | `timestamptz` | NULL 가능. 폐기한 시각                     |
+| `created_at` | `timestamptz` |                                            |
+
+인덱스: `session_id`, `user_id`
+
+- 리프레시 토큰은 JWT가 아닌 무작위 문자열(32바이트 이상)이다. 긴 무작위 값이므로 SHA-256으로 해시하고, 해시로 바로 조회한다
+- **갱신:** 만료되거나 폐기된 토큰은 거부한다. `rotated_at`이 없으면 값을 채우고 새 행을 만든다. 동시 요청이 함께 교체하지 않도록 행을 잠그고 처리한다
+- **동시 갱신:** 교체하고 10초 안에 같은 토큰이 다시 오면 액세스 토큰만 발급하고 리프레시 쿠키는 바꾸지 않는다
+- **재사용:** 10초가 지난 뒤 다시 오면 탈취로 보고 같은 `session_id`를 모두 폐기한다
+- **로그아웃:** 같은 `session_id`의 모든 행에 `revoked_at`을 채운다
+- **인증 확인:** 액세스 토큰의 `sid`로 조회해 폐기된 행이 있거나 행이 없으면 거부한다
+- **정리:** 로그인할 때 해당 사용자의 만료된 행을 삭제한다
+
+#### login_attempts
+
+실패한 로그인만 기록한다. 가입하지 않은 이메일의 실패도 남겨야 하므로 `users`를 참조하지 않는다.
+
+| 컬럼           | 타입           | 제약·설명                       |
+| -------------- | -------------- | ------------------------------- |
+| `id`           | `uuid`         | PK                              |
+| `email`        | `varchar(254)` | 소문자로 바꿔 저장한다          |
+| `ip`           | `inet`         | 클라이언트 IP (5.3 참고)        |
+| `attempted_at` | `timestamptz`  |                                 |
+
+인덱스: (`email`, `attempted_at`), (`ip`, `attempted_at`)
+
+- 최근 15분의 실패가 같은 이메일로 5회, 같은 IP에서 20회에 이르면 비밀번호를 확인하지 않고 `429`로 거부한다. 거부한 요청은 기록하지 않는다
+- 로그인에 성공하면 해당 이메일의 기록을 삭제한다
+- 로그인할 때 15분이 지난 기록을 삭제한다. 별도 배치는 두지 않는다
+- 남이 일부러 틀려 계정의 로그인을 막을 수 있다. 1차에서는 15분 뒤 풀리는 것으로 감수한다
+
+#### 관계도
+
+```mermaid
+erDiagram
+    users ||--o{ refresh_tokens : "로그인"
+    users {
+        uuid id PK
+        varchar email UK
+        text password_hash
+        varchar name
+        varchar bio
+        text profile_image_key
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    refresh_tokens {
+        uuid id PK
+        uuid user_id FK
+        uuid session_id
+        char token_hash UK
+        timestamptz expires_at
+        timestamptz rotated_at
+        timestamptz revoked_at
+        timestamptz created_at
+    }
+    login_attempts {
+        uuid id PK
+        varchar email
+        inet ip
+        timestamptz attempted_at
+    }
+```
 
 ## 6. 환경과 배포
 

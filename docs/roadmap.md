@@ -26,7 +26,7 @@ flowchart LR
 
 ### M1. 계정
 
-- [ ] 문서: `users`, `refresh_tokens`, `login_attempts` 데이터 모델
+- [x] 문서: `users`, `refresh_tokens`, `login_attempts` 데이터 모델
 - [ ] GitHub Actions(린트, 타입 검사, 테스트, 빌드)와 `main` 브랜치 보호
 - [ ] 가입, 로그인, 로그아웃, JWT 발급·갱신 (AUT-01~04, 06, 07)
 - [ ] 로그인 시도 제한 (AUT-05), CSRF 방어
