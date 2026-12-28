@@ -20,3 +20,7 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# Alembic이 생성하는 파일은 안 쓰는 import나 빈 함수의 pass가 생길 수 있다
+"alembic/versions/*.py" = ["F401", "PIE790"]
