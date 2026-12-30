@@ -51,5 +51,11 @@ def session(test_engine: Engine) -> Iterator[Session]:
 @pytest.fixture
 def client(session: Session) -> Iterator[TestClient]:
     app.dependency_overrides[get_session] = lambda: session
-    yield TestClient(app)
+    # Secure 쿠키가 다시 전송되도록 https를 쓴다. IP는 INET 컬럼에 저장할 수 있어야 한다
+    yield TestClient(
+        app,
+        base_url="https://testserver",
+        headers={"Origin": settings.cors_origins[0]},
+        client=("127.0.0.1", 50000),
+    )
     app.dependency_overrides.clear()
