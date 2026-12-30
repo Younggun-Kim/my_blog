@@ -4,3 +4,7 @@ __pycache__/
 .ruff_cache/
 .env
 .env.local
+.DS_Store
+._.DS_Store
+**/.DS_Store
+**/._.DS_Store
