@@ -1,18 +1,27 @@
 from typing import Annotated
 
 from fastapi import Cookie, Depends, HTTPException, Request, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.config import settings
 from app.core.db import SessionDepends
 from app.domains.auth import service
 from app.models.users import User
 
+# 헤더가 없어도 쿠키로 인증할 수 있어 여기서는 거부하지 않는다
+bearer = HTTPBearer(auto_error=False)
+BearerCredentials = Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
+
 
 def get_current_user(
-    session: SessionDepends, access_token: Annotated[str | None, Cookie()] = None
+    session: SessionDepends,
+    credentials: BearerCredentials,
+    access_token: Annotated[str | None, Cookie()] = None,
 ) -> User:
-    """로그인이 필요한 API에서 사용한다."""
-    claims = service.decode_access_token(access_token) if access_token else None
+    """로그인이 필요한 API에서 사용한다. 앱은 Bearer 헤더, 웹은 쿠키를 보낸다."""
+    # Bearer 헤더가 있으면 쿠키는 보지 않는다. CSRF 검사를 건너뛴 요청일 수 있다
+    token = credentials.credentials if credentials else access_token
+    claims = service.decode_access_token(token) if token else None
 
     if claims:
         user_id, session_id = claims
