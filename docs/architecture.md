@@ -59,12 +59,14 @@ Frontend와 Backend의 라이브러리는 [frontend/README.md](../frontend/READM
 
 ### 5.1 인증
 
-액세스 토큰은 **JWT**, 리프레시 토큰은 무작위 문자열을 사용한다. 토큰은 `localStorage`가 아닌 쿠키에 담는다. 저장 방식은 [5.7 데이터 모델](#57-데이터-모델)을 따른다.
+액세스 토큰은 **JWT**, 리프레시 토큰은 무작위 문자열을 사용한다. 웹은 토큰을 `localStorage`가 아닌 쿠키에 담고, 네이티브 앱은 응답 본문으로 받아 Bearer 헤더로 보낸다([앱 인증](#앱-인증)). 저장 방식은 [5.7 데이터 모델](#57-데이터-모델)을 따른다.
 
 | 토큰     | 수명                 | 쿠키 범위                              | 서버 저장     |
 | -------- | -------------------- | -------------------------------------- | ------------- |
 | 액세스   | 15분                 | `Domain=example.com`                   | 저장하지 않음 |
 | 리프레시 | 로그인 시각부터 14일 | `api.example.com`, `Path=/api/v1/auth` | 해시를 DB에   |
+
+표의 쿠키 범위와 아래 항목의 쿠키·브라우저 관련 내용은 웹에 해당한다. 토큰의 수명, 교체, 폐기 규칙은 웹과 앱이 같다.
 
 - 쿠키 속성은 `HttpOnly`, `Secure`, `SameSite=Lax`다
 - 데이터 변경 요청은 브라우저에서 FastAPI로 직접 보낸다 (`credentials: "include"`)
@@ -75,10 +77,30 @@ Frontend와 Backend의 라이브러리는 [frontend/README.md](../frontend/READM
 - 서버 렌더링 중에는 토큰을 갱신하지 않는다. 만료됐으면 비로그인 상태로 그리고 브라우저에서 갱신한다
 - 비밀번호는 Argon2id로 해시한다
 
+#### 앱 인증
+
+앱은 쿠키를 쓰지 않는다. 앱 전용 API는 `/api/v1/auth` 아래에 둔다.
+
+| 요청                | 보내는 값                              | 응답 |
+| ------------------- | -------------------------------------- | ---- |
+| `POST /app/signup`  | `email`, `password`, `name`            | 토큰 |
+| `POST /app/login`   | `email`, `password`                    | 토큰 |
+| `POST /app/refresh` | `refresh_token`                        | 토큰 |
+| `POST /app/logout`  | `refresh_token`, Bearer 헤더(선택)     | 204  |
+
+- 토큰 응답은 `access_token`, `refresh_token`, `token_type`, `expires_in`, `refresh_expires_at`이다
+- `refresh_token`이 `null`이면(동시 갱신) 앱은 저장한 값을 바꾸지 않는다
+- 로그인이 필요한 API에는 `Authorization: Bearer <access_token>`을 보낸다. Bearer 헤더가 있으면 쿠키는 보지 않는다
+- 로그인 시도 제한은 웹과 함께 적용한다
+- 앱은 토큰을 iOS Keychain, Android Keystore로 보호하는 저장소에 둔다
+
 ### 5.2 CSRF와 CORS
 
 - CORS는 프론트 도메인만 허용하고 자격 증명 전송을 켠다
-- 상태를 바꾸는 요청(POST, PUT, PATCH, DELETE)은 `Origin` 헤더가 허용 목록에 있을 때만 처리한다
+- 상태를 바꾸는 요청(POST, PUT, PATCH, DELETE)은 `Origin` 헤더가 허용 목록에 있거나 API 자신의 주소(`/docs`)일 때만 처리한다
+- 다음 요청은 `Origin`을 검사하지 않는다. 네이티브 앱은 `Origin`을 보내지 않는다
+  - `/api/v1/auth/app/` 아래의 요청. 이 API는 쿠키를 읽거나 심지 않아야 한다
+  - Bearer 헤더가 있고 쿠키가 없는 요청. 다른 출처의 화면은 CORS 허용 없이 `Authorization` 헤더를 붙일 수 없다
 
 ### 5.3 로그인 시도 제한
 
@@ -152,7 +174,7 @@ Frontend와 Backend의 라이브러리는 [frontend/README.md](../frontend/READM
 
 - 리프레시 토큰은 JWT가 아닌 무작위 문자열(32바이트 이상)이다. 긴 무작위 값이므로 SHA-256으로 해시하고, 해시로 바로 조회한다
 - **갱신:** 만료되거나 폐기된 토큰은 거부한다. `rotated_at`이 없으면 값을 채우고 새 행을 만든다. 동시 요청이 함께 교체하지 않도록 행을 잠그고 처리한다
-- **동시 갱신:** 교체하고 10초 안에 같은 토큰이 다시 오면 액세스 토큰만 발급하고 리프레시 쿠키는 바꾸지 않는다
+- **동시 갱신:** 교체하고 10초 안에 같은 토큰이 다시 오면 액세스 토큰만 발급하고 리프레시 토큰은 바꾸지 않는다 (웹은 쿠키를 그대로 두고, 앱에는 `null`을 보낸다)
 - **재사용:** 10초가 지난 뒤 다시 오면 탈취로 보고 같은 `session_id`를 모두 폐기한다
 - **로그아웃:** 같은 `session_id`의 모든 행에 `revoked_at`을 채운다
 - **인증 확인:** 액세스 토큰의 `sid`로 조회해 폐기된 행이 있거나 행이 없으면 거부한다
@@ -265,11 +287,12 @@ erDiagram
 
 ## 9. 기술적 의사결정
 
-### 인증: 쿠키에 담는 JWT
+### 인증: 웹은 쿠키, 앱은 Bearer 토큰에 담는 JWT
 
 - **문제:** `localStorage`의 토큰은 XSS에 노출되기 쉽고, 순수 JWT는 로그아웃해도 만료 전까지 유효합니다.
 - **선택:** `HttpOnly`·`Secure`·`SameSite=Lax` 쿠키를 사용하고, 리프레시 토큰은 사용할 때마다 교체합니다. 인증 요청마다 DB에서 로그인 폐기 여부를 확인합니다.
 - **감수한 점:** 요청마다 DB 조회가 발생하며, CSRF 방어(`Origin` 헤더 검사)가 필요합니다.
+- **앱:** 네이티브 앱은 `Origin`을 보내지 않고 안전한 저장소를 직접 쓸 수 있어, 앱 전용 API에서 토큰을 본문으로 주고받습니다. 로그인 API가 두 벌이 되고, CSRF 검사의 예외를 관리해야 합니다.
 
 ### 본문: HTML 대신 JSON 저장
 
