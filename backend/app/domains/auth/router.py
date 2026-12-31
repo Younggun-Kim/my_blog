@@ -11,7 +11,7 @@ from app.domains.auth.exceptions import (
     InvalidRefreshTokenError,
     TooManyLoginAttemptsError,
 )
-from app.domains.auth.schemas import LoginRequest, SignupRequest, SignUpResponse
+from app.domains.auth.schemas import LoginRequest, SignupRequest, UserResponse
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -19,7 +19,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 @router.post("/signup", status_code=status.HTTP_201_CREATED)
 def signup(
     body: SignupRequest, session: SessionDepends, response: Response
-) -> SignUpResponse:
+) -> UserResponse:
     try:
         user = service.signup(session, body)
     except EmailAlreadyExistsError:
@@ -30,7 +30,7 @@ def signup(
     # 가입하면 바로 로그인 상태가 된다
     set_auth_cookies(response, service.issue_tokens(session, user))
 
-    return SignUpResponse.model_validate(user, from_attributes=True)
+    return UserResponse.model_validate(user, from_attributes=True)
 
 
 @router.post("/login", status_code=status.HTTP_204_NO_CONTENT)
@@ -84,5 +84,5 @@ def logout(
 
 
 @router.get("/me")
-def me(user: CurrentUser) -> SignUpResponse:
-    return SignUpResponse.model_validate(user, from_attributes=True)
+def me(user: CurrentUser) -> UserResponse:
+    return UserResponse.model_validate(user, from_attributes=True)
